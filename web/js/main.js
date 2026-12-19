@@ -64,7 +64,7 @@ function showLogin(msg) {
     e.preventDefault(); const b = f1.querySelector('button'); b.disabled = true;
     email = $('#le').value.trim().toLowerCase();
     try { localStorage.setItem('vx_email', email); } catch { }
-    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
     b.disabled = false;
     if (r.error) { toast(/rate|seconds|too many/i.test(r.error.message) ? t('login_wait') : r.error.message); return; }
     f1.hidden = true; f2.hidden = false; $('#lc').focus();
@@ -128,7 +128,10 @@ document.addEventListener('change', e => { if (e.target.id === 'szp') { S.ui.szP
 addEventListener('keydown', e => { if (e.key === 'Escape' && !ov().hidden) closeM(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) refresh().catch(() => { }); });
 setInterval(() => { if (!document.hidden && S.me && ov().hidden) refresh().catch(() => { }); }, 120000);
-sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && S.me) { S.me = null; showLogin(); } });
+sb.auth.onAuthStateChange(ev => {
+  if (ev === 'SIGNED_OUT' && S.me) { S.me = null; showLogin(); }
+  if (ev === 'SIGNED_IN' && !S.me) setTimeout(start, 0);
+});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 start();
