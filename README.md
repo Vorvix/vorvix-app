@@ -7,7 +7,7 @@ Stundenzettelov pre nemeckých klientov, zrážok, faktúr montérov, fotodokume
 
 - **Frontend:** webová aplikácia (PWA), inštalovateľná do telefónu ako appka
 - **Databáza, prihlasovanie, súbory:** Supabase (región Central EU – Frankfurt)
-- **Hosting:** Cloudflare Pages – napojené na tento repozitár, priečinok `web/` (bez build kroku). Každý push do `main` sa nasadí automaticky.
+- **Hosting:** Cloudflare Workers (statické súbory z `web/`, nastavenie vo `wrangler.jsonc`). Každý push do `main` sa nasadí automaticky.
 
 ## Roly
 
