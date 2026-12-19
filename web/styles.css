@@ -1,5 +1,5 @@
 
-:root{color-scheme:dark;--bg:#0b1622;--pan:#122236;--pan2:#18304a;--line:#24405f;--steel:#93a9c0;--ink:#eef3f8;--acc:#ff5a1f;--ok:#4cc38a;--warn:#f2b53a}
+:root{color-scheme:dark;--bg:#0b1622;--pan:#122236;--pan2:#18304a;--line:#24405f;--steel:#93a9c0;--ink:#eef3f8;--acc:#fd6100;--ok:#4cc38a;--warn:#f2b53a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -165,3 +165,8 @@ nav[hidden]{display:none}
 .item.cur{border-color:var(--acc)}
 .phimg{display:block;width:100%;padding:0;border:0;background:none}
 @media(min-width:900px){nav{top:59px}}
+
+.logo img{height:40px;width:auto;display:block}
+.login .lg{display:block;width:min(100%,300px);height:auto;margin:0 auto 18px}
+.sheet .brand img{height:54px;width:auto;display:block;margin-bottom:6px}
+.live[hidden]{display:none}

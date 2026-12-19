@@ -5,7 +5,7 @@ const COMPANY = {
   lines: ['VORVIX, s. r. o. · Bitarová 256 · 010 04 Bitarová · Slowakei', 'USt-IdNr.: SK2121269579 · Steuernummer: 214/637/08379', 'Firmenregisternummer: 53090349 · info@vorvix.eu · vorvix.eu'],
   register: 'Handelsregister Bezirksgericht Žilina, Abt. Sro, Nr. 74956/L'
 };
-const brandSVG = '<svg width="34" height="34" viewBox="0 0 38 38"><rect width="38" height="38" rx="8" fill="#ff5a1f"/><path d="M8 9h6l5 13 5-13h6l-8.5 20h-5z" fill="#fff"/></svg>';
+
 
 function szData() {
   const k = S.ui.wk, pid = S.ui.szP && P(S.ui.szP) ? S.ui.szP : (actP()[0]?.id || S.projects[0]?.id || ''); S.ui.szP = pid;
@@ -15,7 +15,7 @@ function szData() {
   return { k, pid, p: P(pid), docs, sh };
 }
 function sheetHead(title, k, p) {
-  return `<div class="sh"><div class="brand">${brandSVG}<div><b>VORVIX</b>${COMPANY.lines.map(l => `<small>${esc(l)}</small>`).join('')}</div></div><div class="ttl"><b>${title}</b>KW ${k.w} / ${k.y}</div></div>
+  return `<div class="sh"><div class="brand"><div><img src="img/logo-dark.png" alt="VORVIX Stahlmontagen">${COMPANY.lines.map(l => `<small>${esc(l)}</small>`).join('')}</div></div><div class="ttl"><b>${title}</b>KW ${k.w} / ${k.y}</div></div>
   <div class="meta"><div><span>Projekt:</span> <b>${esc(p?.name || '')}</b></div><div><span>Zeitraum:</span> ${wRange(k)}</div><div><span>Auftraggeber:</span> ${esc(p?.client || '')}</div><div><span>Einsatzort:</span> ${esc(p?.place || '')}</div>${p?.manager ? `<div><span>Bauleiter:</span> ${esc(p.manager)}</div>` : ''}</div>`;
 }
 const sheetFoot = (k, i, n) => `<div class="foot"><span>${esc(COMPANY.name)} · ${esc(COMPANY.register)} · Erstellt am ${today().toLocaleDateString('de-DE')}</span><span>KW ${k.w}/${k.y}${n > 1 ? ` · Seite ${i + 1}/${n}` : ''}</span></div>`;

@@ -50,7 +50,7 @@ function showLogin(msg) {
   $('#nav').hidden = true; $('#who').innerHTML = '';
   let email = '';
   try { email = localStorage.getItem('vx_email') || ''; } catch { }
-  main().innerHTML = `<div class="login">
+  main().innerHTML = `<div class="login"><img class="lg" src="img/logo-light.png" alt="VORVIX Stahlmontagen">
    <h1>${esc(t('login_title'))}</h1>
    <div class="seg" style="margin:10px 0 18px"><button data-lang="sk" class="${LANG === 'sk' ? 'on' : ''}">SK</button><button data-lang="cs" class="${LANG === 'cs' ? 'on' : ''}">CZ</button></div>
    ${msg ? `<div class="note">${esc(msg)}</div>` : ''}
