@@ -43,7 +43,7 @@ async function refresh() {
   try { await loadAll(); setLive(true); } catch (e) { setLive(false); throw e; }
   if (n === _rf && ov().hidden) render();
 }
-function setLive(on) { const l = $('#live'); l.classList.toggle('on', on); l.querySelector('span').textContent = on ? 'Online' : 'Offline'; }
+function setLive(on) { const l = $('#live'); l.hidden = false; l.classList.toggle('on', on); l.querySelector('span').textContent = on ? 'Online' : 'Offline'; }
 
 /* ---------- prihlásenie ---------- */
 function showLogin(msg) {
