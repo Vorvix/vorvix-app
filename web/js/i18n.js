@@ -4,8 +4,8 @@ const DICT = {
   sk: {
     cancel: 'Zrušiť', all: 'Všetky', save: 'Uložiť', close: 'Zavrieť', delete: 'Zmazať', open: 'Otvoriť', upload: 'Nahrať', uploading: 'Nahrávam…',
     nav_hours: 'Hodiny', nav_money: 'Financie', nav_photos: 'Fotky', nav_me: 'Profil',
-    login_title: 'Prihlásenie', login_email: 'E-mail', login_send: 'Poslať prihlasovací e-mail',
-    login_sent: 'Poslali sme ti e-mail. Otvor ho v tomto telefóne a ťukni na odkaz „Sign in“ – appka sa otvorí prihlásená. Ak ti prišiel číselný kód, zadaj ho sem.', login_code: 'Kód z e-mailu (ak prišiel)', login_verify: 'Prihlásiť sa',
+    login_title: 'Prihlásenie', login_email: 'E-mail', login_send: 'Poslať prihlasovací kód',
+    login_sent: 'Na tvoj e-mail sme poslali prihlasovací kód (od VORVIX). Prepíš ho sem – v e-maile nič neklikaj.', login_code: 'Kód z e-mailu', login_verify: 'Prihlásiť sa',
     login_other: 'Iný e-mail', login_bad: 'Kód nesedí alebo už vypršal.', login_unknown: 'Tento e-mail nie je v systéme VORVIX. Ozvi sa konateľovi.',
     login_wait: 'Príliš veľa pokusov, skús to o chvíľu znova.', logout: 'Odhlásiť sa',
     my_hours: 'Moje hodiny', week_total: 'Spolu za týždeň', hours: 'hodín', h: 'h',
@@ -32,8 +32,8 @@ const DICT = {
   cs: {
     cancel: 'Zrušit', all: 'Všechny', save: 'Uložit', close: 'Zavřít', delete: 'Smazat', open: 'Otevřít', upload: 'Nahrát', uploading: 'Nahrávám…',
     nav_hours: 'Hodiny', nav_money: 'Finance', nav_photos: 'Fotky', nav_me: 'Profil',
-    login_title: 'Přihlášení', login_email: 'E-mail', login_send: 'Poslat přihlašovací e-mail',
-    login_sent: 'Poslali jsme ti e-mail. Otevři ho v tomto telefonu a ťukni na odkaz „Sign in“ – aplikace se otevře přihlášená. Pokud ti přišel číselný kód, zadej ho sem.', login_code: 'Kód z e-mailu (pokud přišel)', login_verify: 'Přihlásit se',
+    login_title: 'Přihlášení', login_email: 'E-mail', login_send: 'Poslat přihlašovací kód',
+    login_sent: 'Na tvůj e-mail jsme poslali přihlašovací kód (od VORVIX). Přepiš ho sem – v e-mailu na nic neklikej.', login_code: 'Kód z e-mailu', login_verify: 'Přihlásit se',
     login_other: 'Jiný e-mail', login_bad: 'Kód nesedí nebo už vypršel.', login_unknown: 'Tento e-mail není v systému VORVIX. Ozvi se jednateli.',
     login_wait: 'Příliš mnoho pokusů, zkus to za chvíli znovu.', logout: 'Odhlásit se',
     my_hours: 'Moje hodiny', week_total: 'Celkem za týden', hours: 'hodin', h: 'h',
