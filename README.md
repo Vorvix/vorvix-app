@@ -29,7 +29,7 @@ Prístupové práva sú vynútené priamo v databáze (Row Level Security), nie 
 
 ## Nastavenie databázy
 
-V Supabase: **SQL Editor → New query**, vložiť obsah `supabase/migrations/0001_init.sql` a spustiť (**Run**).
+Migrácie v `supabase/migrations` sa spúšťajú v poradí (0001, 0002, …). Projekt: `vorvix-app` (eu-central-1, Frankfurt).
 
 ## Štruktúra
 
