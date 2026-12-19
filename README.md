@@ -35,4 +35,13 @@ Migrácie v `supabase/migrations` sa spúšťajú v poradí (0001, 0002, …). P
 
 ```
 supabase/migrations/   schéma databázy a prístupové práva
+web/                   samotná aplikácia (statické súbory, bez build kroku)
+  js/                  logika: util, i18n (SK/CS), data (Supabase), week, admin, sheets, monter, main
+  vendor/              knižnice (supabase-js, jsPDF, html2canvas)
 ```
+
+## Prihlasovanie
+
+E-mailom s jednorazovým kódom (bez hesla). V Supabase musia e-mailové šablóny
+„Magic Link“ a „Confirm signup“ obsahovať `{{ .Token }}`. Pre ostrú prevádzku
+je nastavený vlastný SMTP server (Websupport), lebo zabudovaný má nízky limit e-mailov za hodinu.

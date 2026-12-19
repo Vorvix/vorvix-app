@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VORVIX</title>
+<meta name="theme-color" content="#0b1622">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VORVIX">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>header .top{padding-top:max(10px,env(safe-area-inset-top))}</style>
+</head>
+<body>
+<header><div class="top">
+ <a class="logo" href="#" aria-label="VORVIX">
+  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="9" fill="#ff5a1f"/><path d="M8 9h6l5 13 5-13h6l-8.5 20h-5z" fill="#fff"/></svg>
+  <span><b>VORVIX</b><small>Workforce Management</small></span>
+ </a>
+ <div class="live" id="live"><i></i><span>…</span></div>
+ <div id="who"></div>
+</div></header>
+<nav id="nav" aria-label="Hlavné menu" hidden></nav>
+<main id="main"><div class="empty">Načítavam…</div></main>
+<div class="ov" id="ov" hidden><div class="mod" id="mod" role="dialog" aria-modal="true"></div></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script src="vendor/html2canvas.min.js" defer></script>
+<script src="config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/week.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/monter.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
