@@ -9,7 +9,10 @@ V.moje = () => {
   <div class="bar"><div><h1>${esc(t('my_hours'))}</h1><div class="sub">${esc(P(me.project_id)?.name || '')}</div></div></div>
   <div class="list">${weeks.map((k, i) => { const ts = tsOf(me.id, k), h = wkH(ts);
     return `<button class="item${i === 0 ? ' cur' : ''}" data-a="my-wk" data-y="${k.y}" data-w="${k.w}"><span class="av">${k.w}</span><span class="mid"><b>KW ${k.w}</b><span class="muted small">${wRange(k)}</span><br>${stChip(ts, h)}</span><span class="end"><span class="num">${fh(h)}</span><div class="muted small">${esc(t('hours'))}</div></span></button>`; }).join('')}</div>
-  <p class="muted small" style="margin-top:14px">${esc(t('flow'))}</p>`;
+  <p class="muted small" style="margin-top:14px">${esc(t('flow'))}</p>
+  ${(() => { const ym = S.ui.ym, r = finRow(me.id, ym, monthData(ym)), inv = invOf(me.id, ym);
+    return `<div class="sec"><div class="bar" style="margin-bottom:6px"><div><h2>${esc(t('invoice'))}</h2><div class="sub">${esc(t('worked'))}: ${fh(r.h)} h · ${esc(t('to_invoice'))}: ${eur2(r.net)}</div></div><div class="tools"><div class="sw"><button data-a="ym" data-n="-1" aria-label="‹">‹</button><span>${esc(ymLabel(ym))}</span><button data-a="ym" data-n="1" aria-label="›">›</button></div></div></div>
+    ${invSection(me, ym, r, inv).replace(/^<div class="sec"><h2[^>]*>[^<]*<\/h2>/, '<div>')}</div>`; })()}`;
 };
 
 /* ---------- moje financie ---------- */
@@ -24,14 +27,18 @@ V.peniaze = () => {
    <tr><td><b>${esc(t('gross'))}</b></td><td class="r"><b>${eur2(r.gross)}</b></td></tr>
    ${r.ds.map(x => `<tr><td><b>${esc(kindTxt(x.type))}</b> · ${esc(fdate(x.ded_date))}${x.description ? `<br><span class="muted small">${esc(x.description)}</span>` : ''}${x.approved ? '' : `<br><span class="chip warn">${esc(t('pending_ded'))}</span>`}</td><td class="r">−${eur2(x.amount)}</td></tr>`).join('') || `<tr><td colspan="2" class="muted small">${esc(t('no_ded'))}</td></tr>`}
   </tbody><tfoot><tr><td>${esc(t('to_invoice'))}</td><td class="r num" style="font-size:30px">${eur2(r.net)}</td></tr></tfoot></table></div>
-  <div class="sec"><h2 style="margin-bottom:10px">${esc(t('invoice'))}</h2>
+  ${invSection(me, ym, r, inv)}
+`;
+};
+function invSection(me, ym, r, inv) {
+  return `<div class="sec"><h2 style="margin-bottom:10px">${esc(t('invoice'))}</h2>
    ${inv ? `<div class="item"><span class="av">${/\.pdf$/i.test(inv.file_path) ? 'PDF' : 'IMG'}</span><span class="mid"><b>${esc(inv.file_path.split('/').pop())}</b><span class="muted small">${esc(fdt(inv.uploaded_at))}</span></span><button class="btn sm" data-of="invoices" data-path="${esc(inv.file_path)}">${esc(t('open'))}</button></div>
     <p><span class="chip ${inv.status === 'prijatá' ? 'warn' : 'ok'}">${esc(t('inv_status'))}: ${esc(inv.status)}</span> ${invDiff(inv, r.net) ? `<span class="chip acc">${esc(t('inv_diff'))}</span>` : inv.amount ? `<span class="chip ok">${esc(t('inv_ok'))}</span>` : ''}</p>` : ''}
    ${!inv || inv.status === 'prijatá' ? `<div class="card"><div class="fg"><label class="f">${esc(t('inv_file'))}<input id="ifile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label>
     <label class="f">${esc(t('inv_amount'))}<input id="iamt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${esc(r.net.toFixed(2))}" value="${esc(inv?.amount ?? '')}"></label></div>
     <div class="acts" style="margin-top:0"><span class="sp"></span><button class="btn pri" data-a="my-inv">${esc(inv ? t('inv_replace') : t('inv_upload'))}</button></div></div>` : ''}
   </div>`;
-};
+}
 async function myInvoice(btn) {
   await busyBtn(btn, async () => {
     const f = $('#ifile').files[0]; if (!f) throw new Error(t('choose_file')); if (!ALLOWED.test(f.type)) throw new Error(t('bad_type'));
