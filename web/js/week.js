@@ -33,7 +33,7 @@ function editWeek(workerId, k0) {
     <label class="f" style="margin-top:12px">${esc(t('note'))}<textarea id="en" ${dis}>${esc(note)}</textarea></label>
     ${canEdit ? `<div class="acts"><button class="btn sm" id="estd">${esc(t('std_week'))}</button><button class="btn sm ghost" id="eclr">${esc(t('clear_week'))}</button><span class="sp"></span><button class="btn pri" id="esave">${esc(t('save'))}</button></div>` : ''}
     <div class="sec"><h3 style="margin-bottom:8px">${esc(t('sign_title'))}</h3>
-     ${lk ? `<div class="sigimg"><img src="${esc(ts.signature || '')}" alt=""></div><p class="muted small">${esc(t('signed_at'))} ${esc(fdt(ts.signed_at))} · ${esc(t('locked'))}</p>`
+     ${lk ? `${ts.signature ? `<div class="sigimg"><img src="${esc(ts.signature)}" alt=""></div>` : `<p class="muted small">${esc(ts.note || 'Uzavreté bez podpisu v appke')}</p>`}<p class="muted small">${esc(t('signed_at'))} ${esc(fdt(ts.signed_at))} · ${esc(t('locked'))}</p>`
       : canEdit ? `${padHTML('esig', t('sign_here'))}<div class="acts"><button class="btn sm ghost" id="eclrs">${esc(t('sign_clear'))}</button><span class="sp"></span><button class="btn pri" id="esign">${esc(t('sign_lock'))}</button></div>` : ''}
     </div>
     ${lk ? `<div class="sec"><h3 style="margin-bottom:8px">Schválenie vedúcim</h3>
