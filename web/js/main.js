@@ -114,7 +114,7 @@ document.addEventListener('click', e => {
     'new-w': () => editWorker(null), 'edit-w': () => editWorker(id),
     'new-t': () => editTool(null), 'edit-t': () => editTool(id),
     'new-p': () => editProject(null), 'edit-p': () => editProject(id), 'photos': () => photosModal(id),
-    'my-inv': () => myInvoice(b), 'my-cert': () => myCert(b), 'my-pw': () => myPassword(b), 'logout': () => logout()
+    'my-inv': () => myInvoice(b), 'my-cert': () => myCert(b), 'my-pw': () => myPassword(b), 'bulk-login': () => bulkLogin(), 'logout': () => logout()
   })[a]?.();
 });
 document.addEventListener('change', e => { if (e.target.id === 'szp') { S.ui.szP = e.target.value; render(); } });

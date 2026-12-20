@@ -5,7 +5,7 @@ const DTYPES = ['Pracovné oblečenie', 'Pracovná obuv', 'Náradie', 'Zverené 
 const INVST = ['prijatá', 'skontrolovaná', 'uhradená'];
 const TSTATES = ['v poriadku', 'na oprave', 'stratené / poškodené'];
 const suggestLogin = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b(st|ml)\b\.?/g, m => m.replace('.', '')).replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
-const genPassword = () => { const w = ['Ocel', 'Most', 'Hala', 'Skrutka', 'Nosnik', 'Zvar', 'Plech', 'Stlp', 'Ramp', 'Kladivo']; const a = new Uint32Array(2); crypto.getRandomValues(a); return w[a[0] % w.length] + (1000 + a[1] % 9000); };
+const genPassword = () => { const w = ['Ocel', 'Most', 'Hala', 'Skrutka', 'Nosnik', 'Zvar', 'Plech', 'Stlp', 'Rampa', 'Kladivo']; const a = new Uint32Array(2); crypto.getRandomValues(a); return w[a[0] % w.length] + (1000 + a[1] % 9000); };
 const busyBtn = async (btn, fn) => { if (btn) btn.disabled = true; try { await fn(); } catch (e) { toast(errText(e)); if (btn) btn.disabled = false; } };
 
 const wkSwitch = () => `<div class="sw"><button data-a="wk" data-n="-1" aria-label="Predchádzajúci týždeň">‹</button><span>KW ${S.ui.wk.w} / ${S.ui.wk.y}<small>${wRange(S.ui.wk)}</small></span><button data-a="wk" data-n="1" aria-label="Nasledujúci týždeň">›</button></div>`;
@@ -173,11 +173,42 @@ V.monteri = () => {
   const tot = {}; S.ts.forEach(d => tot[d.worker_id] = (tot[d.worker_id] || 0) + wkH(d));
   return `${teamSeg('m')}
   <div class="bar"><div><h1>Montéri</h1><div class="sub">${actW().length} aktívnych</div></div><div class="tools"><button class="btn pri" data-a="new-w">+ Pridať montéra</button></div></div>
+  ${(() => { const n = needLogin().length; return n ? `<div class="card" style="margin-bottom:14px"><b>${pl(n, 'človek nemá', 'ľudia nemajú', 'ľudí nemá')} prihlásenie do appky</b><div class="muted small" style="margin:4px 0 10px">Jedným ťuknutím vytvorím mená a heslá všetkým naraz a ukážem ti zoznam, ktorý im pošleš SMS-kou.</div><button class="btn pri" data-a="bulk-login">Nastaviť prihlásenie všetkým</button></div>` : ''; })()}
   ${all.length ? `<div class="list">${all.map(w => { const cs = S.certs.filter(c => c.worker_id === w.id).map(certState), bad = cs.filter(s => s === 'exp').length, soon = cs.filter(s => s === 'soon').length;
     return `<button class="item" data-a="edit-w" data-id="${esc(w.id)}" ${w.active ? '' : 'style="opacity:.55"'}><span class="av">${esc(ini(w.full_name))}</span><span class="mid"><b>${esc(w.full_name)}</b><span class="muted small">${esc(w.position || 'Montér')} · ${esc(P(w.project_id)?.name || 'nepridelený')}</span><br>
     ${w.role === 'admin' ? '<span class="chip acc">konateľ</span> ' : ''}${w.can_approve && w.role !== 'admin' ? '<span class="chip acc">schvaľuje</span> ' : ''}${w.user_id ? `<span class="chip ok">prihlásenie: ${esc(w.login || w.email || 'áno')}</span> ` : '<span class="chip warn">bez prihlásenia</span> '}${bad ? `<span class="chip acc">${bad} neplatný doklad</span> ` : ''}${soon ? `<span class="chip warn">${soon} končí čoskoro</span> ` : ''}${w.active ? '' : '<span class="chip">neaktívny</span>'}</span>
     <span class="end"><span class="num">${eur2(w.rate)}</span><div class="muted small">/h · ${fh(tot[w.id] || 0)} h</div></span></button>`; }).join('')}</div>` : '<div class="empty">Zatiaľ žiadni montéri.</div>'}`;
 };
+const needLogin = () => S.workers.filter(w => w.active && (!w.user_id || !w.login));
+function bulkLogin() {
+  const list = needLogin();
+  ask(`Vytvoriť prihlásenie pre ${pl(list.length, 'človeka', 'ľudí', 'ľudí')}? Heslá uvidíš iba teraz – hneď ich rozpošli alebo si zoznam ulož.`, async () => {
+    const out = [], used = new Set(S.workers.map(w => w.login).filter(Boolean));
+    toast('Nastavujem prihlásenia…');
+    for (const w of list) {
+      let login = w.login || suggestLogin(w.full_name), i = 2; const base = login;
+      while (used.has(login) && login !== w.login) login = base + i++;
+      used.add(login);
+      const password = genPassword();
+      const r = await sb.functions.invoke('set-login', { body: { worker_id: w.id, login, password } });
+      const err = r.error ? (await r.error.context?.json?.().catch(() => null))?.error || r.error.message : r.data?.error;
+      out.push({ w, login, password: err ? '' : password, err });
+    }
+    await refresh(); showLogins(out);
+  }, 'Vytvoriť');
+}
+function showLogins(out) {
+  const url = location.origin + '/';
+  const msg = o => `VORVIX appka: ${url}\nMeno: ${o.login}\nHeslo: ${o.password}\nHeslo si môžeš zmeniť v appke v Profile.`;
+  const all = out.filter(o => !o.err).map(o => `${o.w.full_name}\n${msg(o)}`).join('\n\n');
+  openM(`${mh('Prihlasovacie údaje', 'Ulož si ich alebo rozpošli hneď – po zatvorení sa už nezobrazia (dajú sa nastaviť nové).')}
+   <div class="list">${out.map((o, i) => `<div class="item" style="cursor:default"><span class="av">${esc(ini(o.w.full_name))}</span><span class="mid"><b>${esc(o.w.full_name)}</b><br>
+    ${o.err ? `<span class="chip acc">chyba: ${esc(o.err)}</span>` : `<span class="small">Meno: <b>${esc(o.login)}</b><br>Heslo: <b>${esc(o.password)}</b></span>`}</span>
+    ${!o.err && o.w.phone ? `<span class="end"><a class="btn sm" href="sms:${esc(o.w.phone.replace(/\s+/g, ''))}?&body=${encodeURIComponent(msg(o))}">SMS</a></span>` : ''}</div>`).join('')}</div>
+   <div class="acts"><button class="btn" id="lcopy">Skopírovať všetko</button><span class="sp"></span><button class="btn pri" data-close>Hotovo</button></div>`, m => {
+    m.querySelector('#lcopy').onclick = async () => { try { await navigator.clipboard.writeText(all); toast('Skopírované'); } catch { toast('Kopírovanie nefunguje – prepíš si to.'); } };
+  });
+}
 function editWorker(id) {
   const w = id ? { ...W(id) } : { full_name: '', position: 'Montér', phone: '', email: '', rate: '', start_date: ymd(today()), project_id: '', active: true, role: 'monter', can_approve: false, lang: 'sk' };
   const certs = id ? S.certs.filter(c => c.worker_id === id) : [];
