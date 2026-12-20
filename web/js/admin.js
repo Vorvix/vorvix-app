@@ -199,7 +199,7 @@ function bulkLogin() {
       const err = r.error ? (await r.error.context?.json?.().catch(() => null))?.error || r.error.message : r.data?.error;
       out.push({ w, login, password: err ? '' : password, err });
     }
-    await refresh(); showLogins(out);
+    try { await refresh(); } catch { } showLogins(out);
   }, 'Vytvoriť');
 }
 function showLogins(out) {
