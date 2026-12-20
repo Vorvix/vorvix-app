@@ -6,7 +6,7 @@ const sb = window.__sbMock || window.supabase.createClient(CFG.url, CFG.key, {
 });
 
 const S = {
-  me: null, isAdmin: false, canApprove: false,
+  me: null, isAdmin: false, canApprove: false, preview: false,
   workers: [], projects: [], certs: [], ts: [], deds: [], invoices: [], signoffs: [], photos: [], tools: [],
   ui: { view: '', wk: isoWeek(today()), ym: thisYm(), szP: '', szT: 'ind' },
   loaded: false
@@ -47,6 +47,10 @@ async function loadAll() {
   ];
   const [w, p, c, ts, d, i, so, ph, to] = (await Promise.all(q)).map(check);
   Object.assign(S, { workers: w, projects: p, certs: c, ts, deds: d, invoices: i, signoffs: so, photos: ph, tools: to, loaded: true });
+  if (S.preview) { // náhľad ako montér – rovnaké obmedzenia ako pravidlá databázy pre montéra
+    const me = S.me.id, own = x => x.worker_id === me;
+    Object.assign(S, { workers: S.workers.filter(x => x.id === me), certs: S.certs.filter(own), ts: S.ts.filter(own), deds: S.deds.filter(own), invoices: S.invoices.filter(own), signoffs: [], tools: S.tools.filter(x => x.holder_id === me) });
+  }
   const me = w.find(x => x.id === S.me?.id); if (me) S.me = me;
 }
 

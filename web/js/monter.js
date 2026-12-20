@@ -107,6 +107,7 @@ V.ja = () => {
   </div>
   <div class="sec"><h2 style="margin-bottom:10px">${esc(t('pw_title'))}</h2><div class="card"><div class="fg"><label class="f">${esc(t('pw_new'))}<input id="pw1" type="password" autocomplete="new-password"></label><label class="f">${esc(t('pw_again'))}<input id="pw2" type="password" autocomplete="new-password"></label></div>
    <div class="acts" style="margin-top:0"><span class="sp"></span><button class="btn" data-a="my-pw">${esc(t('pw_save'))}</button></div></div></div>
+  ${S.me.role === 'admin' && !S.preview ? '<div class="acts" style="margin-top:24px"><button class="btn" data-a="preview-on">Pozrieť appku ako montér</button></div>' : ''}
   <div class="acts" style="margin-top:24px"><button class="btn" data-a="logout">${esc(t('logout'))}</button></div>`;
 };
 async function myPassword(btn) {

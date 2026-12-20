@@ -32,7 +32,7 @@ V.prehlad = () => {
   const noLogin = aw.filter(w => !w.user_id); if (noLogin.length) alerts.push(['warn', `Bez prihlásenia do appky: ${noLogin.map(w => w.full_name).join(', ')} – nastav im meno a heslo v sekcii Montéri`]);
   const groups = [...ap.map(p => ({ p, ws: aw.filter(w => w.project_id === p.id) })), { p: null, ws: aw.filter(w => !w.project_id || !P(w.project_id)?.active) }].filter(g => g.p || g.ws.length);
   return `
-  <div class="bar"><div><h1>Prehľad</h1><div class="sub">KW ${cw.w} · ${wRange(cw)}</div></div></div>
+  <div class="bar"><div><h1>Prehľad</h1><div class="sub">KW ${cw.w} · ${wRange(cw)}</div></div><div class="tools"><button class="btn sm" data-a="preview-on">Pozrieť ako montér</button></div></div>
   <div class="kpis">
    <div class="kpi"><span class="lab">Aktívni montéri</span><span class="num">${aw.length}</span></div>
    <div class="kpi"><span class="lab">Aktívne stavby</span><span class="num">${ap.length}</span></div>

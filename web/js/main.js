@@ -82,12 +82,17 @@ async function start() {
   catch { setLive(false); main().innerHTML = `<div class="empty">${esc(t('offline'))}</div>`; return; }
   if (!me || !me.active) { await sb.auth.signOut(); return showLogin(t('login_unknown')); }
   S.me = me; S.isAdmin = me.role === 'admin'; S.canApprove = S.isAdmin || me.can_approve;
+  let pv = false; try { pv = localStorage.getItem('vx_preview') === '1'; } catch { }
+  S.preview = S.isAdmin && pv; if (S.preview) { S.isAdmin = false; S.canApprove = false; if (!['moje', 'peniaze', 'fotky', 'ja'].includes(location.hash.slice(1))) location.hash = 'moje'; }
+  $('#pvbar')?.remove();
+  if (S.preview) document.body.insertAdjacentHTML('afterbegin', `<div id="pvbar" style="position:sticky;top:0;z-index:60;background:#fd6100;color:#fff;font-weight:600;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px">Náhľad ako montér<button class="btn sm" data-a="preview-off" style="background:#fff;color:#0b1622">Ukončiť náhľad</button></div>`);
   let stored = null; try { stored = localStorage.getItem('vx_lang'); } catch { }
   setLang(stored || me.lang || 'sk');
   const h = location.hash.slice(1); if (V[h]) S.ui.view = h;
   drawNav();
   try { await refresh(); } catch { main().innerHTML = `<div class="empty">${esc(t('offline'))}</div>`; }
 }
+function setPreview(on) { try { localStorage.setItem('vx_preview', on ? '1' : '0'); } catch { } location.hash = on ? 'moje' : 'prehlad'; S.ui.view = on ? 'moje' : 'prehlad'; start(); }
 async function logout() { await sb.auth.signOut(); S.me = null; Object.assign(S, { workers: [], ts: [], deds: [], invoices: [], certs: [], photos: [], tools: [], signoffs: [] }); showLogin(); }
 
 /* ---------- udalosti ---------- */
@@ -114,7 +119,7 @@ document.addEventListener('click', e => {
     'new-w': () => editWorker(null), 'edit-w': () => editWorker(id),
     'new-t': () => editTool(null), 'edit-t': () => editTool(id),
     'new-p': () => editProject(null), 'edit-p': () => editProject(id), 'photos': () => photosModal(id),
-    'my-inv': () => myInvoice(b), 'my-cert': () => myCert(b), 'my-pw': () => myPassword(b), 'bulk-login': () => bulkLogin(), 'logout': () => logout()
+    'my-inv': () => myInvoice(b), 'my-cert': () => myCert(b), 'my-pw': () => myPassword(b), 'preview-on': () => setPreview(true), 'preview-off': () => setPreview(false), 'bulk-login': () => bulkLogin(), 'logout': () => logout()
   })[a]?.();
 });
 document.addEventListener('change', e => { if (e.target.id === 'szp') { S.ui.szP = e.target.value; render(); } });
