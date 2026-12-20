@@ -1,5 +1,5 @@
 /* VORVIX – jednoduchá offline vrstva: aplikácia sa načíta aj pri slabom signáli, údaje idú vždy zo siete */
-const V = 'vx-4';
+const V = 'vx-5';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'manifest.webmanifest', 'img/logo-light.png', 'img/logo-dark.png', 'icons/icon-192.png',
   'vendor/supabase.js', 'vendor/jspdf.umd.min.js', 'vendor/html2canvas.min.js',
   'js/util.js', 'js/i18n.js', 'js/data.js', 'js/week.js', 'js/admin.js', 'js/sheets.js', 'js/monter.js', 'js/main.js'];

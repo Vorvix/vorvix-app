@@ -179,9 +179,13 @@ V.monteri = () => {
     ${w.role === 'admin' ? '<span class="chip acc">konateľ</span> ' : ''}${w.can_approve && w.role !== 'admin' ? '<span class="chip acc">schvaľuje</span> ' : ''}${w.user_id ? `<span class="chip ok">prihlásenie: ${esc(w.login || w.email || 'áno')}</span> ` : '<span class="chip warn">bez prihlásenia</span> '}${bad ? `<span class="chip acc">${bad} neplatný doklad</span> ` : ''}${soon ? `<span class="chip warn">${soon} končí čoskoro</span> ` : ''}${w.active ? '' : '<span class="chip">neaktívny</span>'}</span>
     <span class="end"><span class="num">${eur2(w.rate)}</span><div class="muted small">/h · ${fh(tot[w.id] || 0)} h</div></span></button>`; }).join('')}</div>` : '<div class="empty">Zatiaľ žiadni montéri.</div>'}`;
 };
+async function expired(r) {
+  if (r.error?.context?.status !== 401) return false;
+  closeM(); await sb.auth.signOut(); showLogin('Prihlásenie vypršalo – prihlás sa znova menom a heslom.'); return true;
+}
 const needLogin = () => S.workers.filter(w => w.active && (!w.user_id || !w.login));
 function bulkLogin() {
-  const list = needLogin();
+  const list = needLogin().sort((a, b) => (a.id === S.me.id) - (b.id === S.me.id));
   ask(`Vytvoriť prihlásenie pre ${pl(list.length, 'človeka', 'ľudí', 'ľudí')}? Heslá uvidíš iba teraz – hneď ich rozpošli alebo si zoznam ulož.`, async () => {
     const out = [], used = new Set(S.workers.map(w => w.login).filter(Boolean));
     toast('Nastavujem prihlásenia…');
@@ -191,6 +195,7 @@ function bulkLogin() {
       used.add(login);
       const password = genPassword();
       const r = await sb.functions.invoke('set-login', { body: { worker_id: w.id, login, password } });
+      if (await expired(r)) return;
       const err = r.error ? (await r.error.context?.json?.().catch(() => null))?.error || r.error.message : r.data?.error;
       out.push({ w, login, password: err ? '' : password, err });
     }
@@ -250,8 +255,10 @@ function editWorker(id) {
     m.querySelector('#wlsave')?.addEventListener('click', e => busyBtn(e.currentTarget, async () => {
       const login = m.querySelector('#wlg').value.trim().toLowerCase(), password = m.querySelector('#wpw').value.trim();
       const r = await sb.functions.invoke('set-login', { body: { worker_id: id, login, password } });
+      if (await expired(r)) return;
       let err = r.error ? (await r.error.context?.json?.().catch(() => null))?.error || r.error.message : r.data?.error;
       if (err) throw new Error(err);
+      if (id === S.me.id && password) { closeM(); await sb.auth.signOut(); showLogin(`Tvoje heslo je zmenené. Prihlás sa menom ${login} a novým heslom.`); return; }
       await refresh(); toast(password ? `Uložené: ${login} / ${password}` : 'Prihlasovacie meno uložené'); editWorker(id);
     }));
     m.querySelector('#cadd')?.addEventListener('click', e => busyBtn(e.currentTarget, async () => {
