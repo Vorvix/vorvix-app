@@ -35,13 +35,15 @@ function sheetInd(d, z, i, n) {
   ${sheetFoot(z.k, i, n)}</div>`;
 }
 function sheetSum(z) {
-  const mon = weekMon(z.k.y, z.k.w), col = [0, 0, 0, 0, 0, 0, 0]; let all = 0;
-  const rows = z.docs.map((d, n) => { const w = W(d.worker_id), days = tsDays(d); let s = 0;
-    const c = [0, 1, 2, 3, 4, 5, 6].map(j => { const h = dh(days[j]); col[j] += h; s += h; return `<td class="r">${h ? fhDE(h) : '–'}</td>`; }).join(''); all += s;
-    return `<tr><td>${n + 1}</td><td>${esc(w?.full_name || '')}</td>${c}<td class="r"><b>${fhDE(s)}</b></td><td class="c">${d.signed_at ? '✓' : '–'} / ${d.approved_at ? '✓' : '–'}</td></tr>`; }).join('');
+  const mon = weekMon(z.k.y, z.k.w), col = [0, 0, 0, 0, 0, 0, 0], pcol = [0, 0, 0, 0, 0, 0, 0]; let all = 0, pall = 0;
+  const rows = z.docs.map((d, n) => { const w = W(d.worker_id), days = tsDays(d); let s = 0, ps = 0;
+    const c = [0, 1, 2, 3, 4, 5, 6].map(j => { const x = days[j] || {}, h = dh(x), pm = h ? Number(x.pause || 0) : 0; col[j] += h; s += h; pcol[j] += pm; ps += pm;
+      return `<td class="r">${h ? `${fhDE(h)}<br><small class="pz">${esc(x.from)}–${esc(x.to)} · P ${pm}′</small>` : '–'}</td>`; }).join(''); all += s; pall += ps;
+    return `<tr><td>${n + 1}</td><td>${esc(w?.full_name || '')}</td>${c}<td class="r">${fhDE(ps / 60)}</td><td class="r"><b>${fhDE(s)}</b></td><td class="c">${d.signed_at ? '✓' : '–'} / ${d.approved_at ? '✓' : '–'}</td></tr>`; }).join('');
   return `<div class="sheet land">${sheetHead('SAMMEL-STUNDENZETTEL', z.k, z.p)}
-  <table><thead><tr><th>Nr.</th><th>Mitarbeiter</th>${DDE.map((x, j) => `<th class="r">${x} ${dm(addD(mon, j))}</th>`).join('')}<th class="r">Gesamt</th><th class="c">Unterschr. / Geprüft</th></tr></thead><tbody>${rows}</tbody>
-  <tfoot><tr><td></td><td>Summe (${z.docs.length} Mitarbeiter)</td>${col.map(h => `<td class="r">${fhDE(h)}</td>`).join('')}<td class="r">${fhDE(all)}</td><td></td></tr></tfoot></table>
+  <table><thead><tr><th>Nr.</th><th>Mitarbeiter</th>${DDE.map((x, j) => `<th class="r">${x} ${dm(addD(mon, j))}</th>`).join('')}<th class="r">Pausen (Std.)</th><th class="r">Arbeitszeit (Std.)</th><th class="c">Unterschr. / Geprüft</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td></td><td>Summe (${z.docs.length} Mitarbeiter)</td>${col.map((h, j) => `<td class="r">${fhDE(h)}${pcol[j] ? `<br><small class="pz">P ${fhDE(pcol[j] / 60)} Std.</small>` : ''}</td>`).join('')}<td class="r">${fhDE(pall / 60)}</td><td class="r">${fhDE(all)}</td><td></td></tr></tfoot></table>
+  <p class="pznote">Arbeitszeit = Beginn bis Ende abzüglich Pause. P = Pause in Minuten.</p>
   <div class="sigs"><div class="sig">${z.sh.vorvix_signature ? `<img src="${esc(z.sh.vorvix_signature)}" alt="">` : ''}Auftragnehmer: ${esc(COMPANY.name)}${z.sh.vorvix_signed_at ? ' · ' + deDate(z.sh.vorvix_signed_at) : ''}</div>
   <div class="sig">${z.sh.client_signature ? `<img src="${esc(z.sh.client_signature)}" alt="">` : ''}Auftraggeber / Bauleiter${z.sh.client_name ? ' · ' + esc(z.sh.client_name) : ''}${z.sh.client_signed_at ? ' · ' + deDate(z.sh.client_signed_at) : ''}</div></div>
   ${sheetFoot(z.k, 0, 1)}</div>`;

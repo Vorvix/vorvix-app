@@ -170,3 +170,4 @@ nav[hidden]{display:none}
 .login .lg{display:block;width:min(100%,300px);height:auto;margin:0 auto 18px}
 .sheet .brand img{height:54px;width:auto;display:block;margin-bottom:6px}
 .live[hidden]{display:none}
+.sheet small.pz{display:block;font-size:9.5px;color:#666;font-weight:400;white-space:nowrap;line-height:1.2;margin-top:1px}.sheet .pznote{font-size:10px;color:#666;margin-top:6px}
