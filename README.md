@@ -42,6 +42,8 @@ web/                   samotná aplikácia (statické súbory, bez build kroku)
 
 ## Prihlasovanie
 
-E-mailom s jednorazovým kódom (bez hesla). V Supabase musia e-mailové šablóny
-„Magic Link“ a „Confirm signup“ obsahovať `{{ .Token }}`. Pre ostrú prevádzku
-je nastavený vlastný SMTP server (Websupport), lebo zabudovaný má nízky limit e-mailov za hodinu.
+Prihlasovacím menom (alebo e-mailom) a heslom. Účty nezakladá nikto sám – konateľ v appke
+(Montéri → montér → „Prihlásenie do appky“) nastaví meno a heslo. Robí to Edge funkcia
+`supabase/functions/set-login` (overí, že volajúci je konateľ). Meno sa interne mapuje na
+fiktívny e-mail `<meno>@login.vorvix.app`, na ktorý sa nič neposiela. Registrácia nových
+účtov z internetu je v Supabase vypnutá. Montér si heslo vie zmeniť v Profile.

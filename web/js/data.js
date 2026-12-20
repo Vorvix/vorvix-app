@@ -2,7 +2,7 @@
 
 const CFG = window.VORVIX_CONFIG;
 const sb = window.__sbMock || window.supabase.createClient(CFG.url, CFG.key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' }
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
 });
 
 const S = {

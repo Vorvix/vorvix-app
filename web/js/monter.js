@@ -90,7 +90,7 @@ V.ja = () => {
   return `
   <div class="bar"><div><h1>${esc(me.full_name)}</h1><div class="sub">${esc(me.position || '')}</div></div></div>
   <div class="card"><table class="tbl"><tbody>
-   <tr><td>E-mail</td><td class="r">${esc(me.email || '')}</td></tr>
+   <tr><td>${esc(t('my_login'))}</td><td class="r">${esc(me.login || me.email || '')}</td></tr>
    <tr><td>${esc(t('phone'))}</td><td class="r">${esc(me.phone || '')}</td></tr>
    <tr><td>${esc(t('project'))}</td><td class="r">${esc(P(me.project_id)?.name || '')}</td></tr>
    <tr><td>${esc(t('since'))}</td><td class="r">${esc(fdate(me.start_date))}</td></tr>
@@ -105,8 +105,18 @@ V.ja = () => {
   <div class="sec"><h2 style="margin-bottom:10px">${esc(t('tools'))}</h2>
    ${tools.map(x => `<div class="item" style="margin-bottom:8px"><span class="mid"><b>${esc(x.name)}</b><span class="muted small">${x.inv_no ? esc(x.inv_no) + ' · ' : ''}${esc(fdate(x.handed_at))}</span></span></div>`).join('') || `<p class="muted small">${esc(t('tools_none'))}</p>`}
   </div>
+  <div class="sec"><h2 style="margin-bottom:10px">${esc(t('pw_title'))}</h2><div class="card"><div class="fg"><label class="f">${esc(t('pw_new'))}<input id="pw1" type="password" autocomplete="new-password"></label><label class="f">${esc(t('pw_again'))}<input id="pw2" type="password" autocomplete="new-password"></label></div>
+   <div class="acts" style="margin-top:0"><span class="sp"></span><button class="btn" data-a="my-pw">${esc(t('pw_save'))}</button></div></div></div>
   <div class="acts" style="margin-top:24px"><button class="btn" data-a="logout">${esc(t('logout'))}</button></div>`;
 };
+async function myPassword(btn) {
+  await busyBtn(btn, async () => {
+    const a = $('#pw1').value, b = $('#pw2').value;
+    if (a.length < 6) throw new Error(t('pw_short')); if (a !== b) throw new Error(t('pw_mismatch'));
+    const r = await sb.auth.updateUser({ password: a }); if (r.error) throw r.error;
+    $('#pw1').value = $('#pw2').value = ''; toast(t('pw_ok')); btn.disabled = false;
+  });
+}
 async function myCert(btn) {
   await busyBtn(btn, async () => {
     const name = $('#cn').value.trim(); if (!name) throw new Error(t('cert_name') + '?');

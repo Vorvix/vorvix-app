@@ -4,9 +4,9 @@ const DICT = {
   sk: {
     cancel: 'Zrušiť', all: 'Všetky', save: 'Uložiť', close: 'Zavrieť', delete: 'Zmazať', open: 'Otvoriť', upload: 'Nahrať', uploading: 'Nahrávam…',
     nav_hours: 'Hodiny', nav_money: 'Financie', nav_photos: 'Fotky', nav_me: 'Profil',
-    login_title: 'Prihlásenie', login_email: 'E-mail', login_send: 'Poslať prihlasovací kód',
+    login_title: 'Prihlásenie', login_name: 'Prihlasovacie meno alebo e-mail', login_pass: 'Heslo', login_go: 'Prihlásiť sa', login_help: 'Meno a heslo ti dá konateľ VORVIX.', pw_title: 'Zmena hesla', pw_new: 'Nové heslo (aspoň 6 znakov)', pw_again: 'Nové heslo ešte raz', pw_save: 'Zmeniť heslo', pw_ok: 'Heslo zmenené', pw_mismatch: 'Heslá sa nezhodujú.', pw_short: 'Heslo musí mať aspoň 6 znakov.', my_login: 'Prihlasovacie meno',
     login_sent: 'Na tvoj e-mail sme poslali prihlasovací kód (od VORVIX). Prepíš ho sem – v e-maile nič neklikaj.', login_code: 'Kód z e-mailu', login_verify: 'Prihlásiť sa',
-    login_other: 'Iný e-mail', login_bad: 'Kód nesedí alebo už vypršal.', login_unknown: 'Tento e-mail nie je v systéme VORVIX. Ozvi sa konateľovi.',
+    login_other: 'Iný e-mail', login_bad: 'Nesprávne meno alebo heslo.', login_unknown: 'Tento účet nie je priradený k montérovi VORVIX. Ozvi sa konateľovi.',
     login_wait: 'Príliš veľa pokusov, skús to o chvíľu znova.', logout: 'Odhlásiť sa',
     my_hours: 'Moje hodiny', week_total: 'Spolu za týždeň', hours: 'hodín', h: 'h',
     st_empty: 'Prázdne', st_tosign: 'Čaká na tvoj podpis', st_signed: 'Podpísané · čaká na schválenie', st_approved: 'Schválené vedúcim',
@@ -32,9 +32,9 @@ const DICT = {
   cs: {
     cancel: 'Zrušit', all: 'Všechny', save: 'Uložit', close: 'Zavřít', delete: 'Smazat', open: 'Otevřít', upload: 'Nahrát', uploading: 'Nahrávám…',
     nav_hours: 'Hodiny', nav_money: 'Finance', nav_photos: 'Fotky', nav_me: 'Profil',
-    login_title: 'Přihlášení', login_email: 'E-mail', login_send: 'Poslat přihlašovací kód',
+    login_title: 'Přihlášení', login_name: 'Přihlašovací jméno nebo e-mail', login_pass: 'Heslo', login_go: 'Přihlásit se', login_help: 'Jméno a heslo ti dá jednatel VORVIX.', pw_title: 'Změna hesla', pw_new: 'Nové heslo (aspoň 6 znaků)', pw_again: 'Nové heslo ještě jednou', pw_save: 'Změnit heslo', pw_ok: 'Heslo změněno', pw_mismatch: 'Hesla se neshodují.', pw_short: 'Heslo musí mít aspoň 6 znaků.', my_login: 'Přihlašovací jméno',
     login_sent: 'Na tvůj e-mail jsme poslali přihlašovací kód (od VORVIX). Přepiš ho sem – v e-mailu na nic neklikej.', login_code: 'Kód z e-mailu', login_verify: 'Přihlásit se',
-    login_other: 'Jiný e-mail', login_bad: 'Kód nesedí nebo už vypršel.', login_unknown: 'Tento e-mail není v systému VORVIX. Ozvi se jednateli.',
+    login_other: 'Jiný e-mail', login_bad: 'Špatné jméno nebo heslo.', login_unknown: 'Tento účet není přiřazen k montérovi VORVIX. Ozvi se jednateli.',
     login_wait: 'Příliš mnoho pokusů, zkus to za chvíli znovu.', logout: 'Odhlásit se',
     my_hours: 'Moje hodiny', week_total: 'Celkem za týden', hours: 'hodin', h: 'h',
     st_empty: 'Prázdné', st_tosign: 'Čeká na tvůj podpis', st_signed: 'Podepsáno · čeká na schválení', st_approved: 'Schváleno vedoucím',

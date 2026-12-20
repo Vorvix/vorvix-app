@@ -4,6 +4,8 @@ const V = {};
 const DTYPES = ['Pracovné oblečenie', 'Pracovná obuv', 'Náradie', 'Zverené vybavenie', 'Záloha', 'Ubytovanie', 'Iné'];
 const INVST = ['prijatá', 'skontrolovaná', 'uhradená'];
 const TSTATES = ['v poriadku', 'na oprave', 'stratené / poškodené'];
+const suggestLogin = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b(st|ml)\b\.?/g, m => m.replace('.', '')).replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+const genPassword = () => { const w = ['Ocel', 'Most', 'Hala', 'Skrutka', 'Nosnik', 'Zvar', 'Plech', 'Stlp', 'Ramp', 'Kladivo']; const a = new Uint32Array(2); crypto.getRandomValues(a); return w[a[0] % w.length] + (1000 + a[1] % 9000); };
 const busyBtn = async (btn, fn) => { if (btn) btn.disabled = true; try { await fn(); } catch (e) { toast(errText(e)); if (btn) btn.disabled = false; } };
 
 const wkSwitch = () => `<div class="sw"><button data-a="wk" data-n="-1" aria-label="Predchádzajúci týždeň">‹</button><span>KW ${S.ui.wk.w} / ${S.ui.wk.y}<small>${wRange(S.ui.wk)}</small></span><button data-a="wk" data-n="1" aria-label="Nasledujúci týždeň">›</button></div>`;
@@ -27,7 +29,7 @@ V.prehlad = () => {
   const inv0 = S.invoices.filter(i => i.status === 'prijatá');
   if (inv0.length) alerts.push(['warn', `${pl(inv0.length, 'nová faktúra montéra čaká', 'nové faktúry montérov čakajú', 'nových faktúr montérov čaká')} na kontrolu`]);
   const pend = S.deds.filter(x => !x.approved); if (pend.length) alerts.push(['warn', `${pl(pend.length, 'zrážka čaká', 'zrážky čakajú', 'zrážok čaká')} na odsúhlasenie`]);
-  const noMail = aw.filter(w => !w.email); if (noMail.length) alerts.push(['warn', `Bez e-mailu (nevedia sa prihlásiť): ${noMail.map(w => w.full_name).join(', ')}`]);
+  const noLogin = aw.filter(w => !w.user_id); if (noLogin.length) alerts.push(['warn', `Bez prihlásenia do appky: ${noLogin.map(w => w.full_name).join(', ')} – nastav im meno a heslo v sekcii Montéri`]);
   const groups = [...ap.map(p => ({ p, ws: aw.filter(w => w.project_id === p.id) })), { p: null, ws: aw.filter(w => !w.project_id || !P(w.project_id)?.active) }].filter(g => g.p || g.ws.length);
   return `
   <div class="bar"><div><h1>Prehľad</h1><div class="sub">KW ${cw.w} · ${wRange(cw)}</div></div></div>
@@ -173,7 +175,7 @@ V.monteri = () => {
   <div class="bar"><div><h1>Montéri</h1><div class="sub">${actW().length} aktívnych</div></div><div class="tools"><button class="btn pri" data-a="new-w">+ Pridať montéra</button></div></div>
   ${all.length ? `<div class="list">${all.map(w => { const cs = S.certs.filter(c => c.worker_id === w.id).map(certState), bad = cs.filter(s => s === 'exp').length, soon = cs.filter(s => s === 'soon').length;
     return `<button class="item" data-a="edit-w" data-id="${esc(w.id)}" ${w.active ? '' : 'style="opacity:.55"'}><span class="av">${esc(ini(w.full_name))}</span><span class="mid"><b>${esc(w.full_name)}</b><span class="muted small">${esc(w.position || 'Montér')} · ${esc(P(w.project_id)?.name || 'nepridelený')}</span><br>
-    ${w.role === 'admin' ? '<span class="chip acc">konateľ</span> ' : ''}${w.can_approve && w.role !== 'admin' ? '<span class="chip acc">schvaľuje</span> ' : ''}${!w.email ? '<span class="chip warn">bez e-mailu</span> ' : w.user_id ? '<span class="chip ok">prihlásený</span> ' : '<span class="chip">ešte sa neprihlásil</span> '}${bad ? `<span class="chip acc">${bad} neplatný doklad</span> ` : ''}${soon ? `<span class="chip warn">${soon} končí čoskoro</span> ` : ''}${w.active ? '' : '<span class="chip">neaktívny</span>'}</span>
+    ${w.role === 'admin' ? '<span class="chip acc">konateľ</span> ' : ''}${w.can_approve && w.role !== 'admin' ? '<span class="chip acc">schvaľuje</span> ' : ''}${w.user_id ? `<span class="chip ok">prihlásenie: ${esc(w.login || w.email || 'áno')}</span> ` : '<span class="chip warn">bez prihlásenia</span> '}${bad ? `<span class="chip acc">${bad} neplatný doklad</span> ` : ''}${soon ? `<span class="chip warn">${soon} končí čoskoro</span> ` : ''}${w.active ? '' : '<span class="chip">neaktívny</span>'}</span>
     <span class="end"><span class="num">${eur2(w.rate)}</span><div class="muted small">/h · ${fh(tot[w.id] || 0)} h</div></span></button>`; }).join('')}</div>` : '<div class="empty">Zatiaľ žiadni montéri.</div>'}`;
 };
 function editWorker(id) {
@@ -184,7 +186,7 @@ function editWorker(id) {
    <div class="fg"><label class="f">Meno a priezvisko<input id="wn" value="${esc(w.full_name)}" autocomplete="off"></label>
    <label class="f">Pozícia<input id="wr" list="roles" value="${esc(w.position || '')}"></label></div>
    <datalist id="roles"><option>Montér</option><option>Montér / zvárač</option><option>Vorarbeiter</option><option>Zvárač</option><option>Pomocný montér</option></datalist>
-   <div class="fg"><label class="f">E-mail na prihlásenie<input id="we" type="email" autocomplete="off" value="${esc(w.email || '')}"></label>
+   <div class="fg"><label class="f">E-mail (kontakt, nepovinné)<input id="we" type="email" autocomplete="off" value="${esc(w.email || '')}"></label>
    <label class="f">Telefón<input id="wp" type="tel" value="${esc(w.phone || '')}"></label></div>
    <div class="fg"><label class="f">Hodinová sadzba montéra (€/h)<input id="wrt" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(w.rate ?? '')}"></label>
    <label class="f">Začiatok spolupráce<input id="ws" type="date" value="${esc(w.start_date || '')}"></label></div>
@@ -193,7 +195,12 @@ function editWorker(id) {
    <div class="fg"><label class="f">Prístup<select id="wro"><option value="monter" ${w.role === 'monter' ? 'selected' : ''}>Montér (iba svoje údaje)</option><option value="admin" ${w.role === 'admin' ? 'selected' : ''}>Konateľ (plný prístup)</option></select></label>
    <label class="chk" style="align-self:end"><input type="checkbox" id="wca" ${w.can_approve ? 'checked' : ''}> Schvaľuje výkazy (Vorarbeiter)</label></div>
    <label class="chk"><input type="checkbox" id="wa" ${w.active ? 'checked' : ''}> Aktívny montér</label>
-   ${id ? `<div class="sec"><h3 style="margin-bottom:8px">Doklady a certifikáty</h3>
+   ${id ? `<div class="sec"><h3 style="margin-bottom:8px">Prihlásenie do appky</h3>
+    <p class="muted small">${w.user_id ? `Prihlasovanie je nastavené${w.login ? ' – meno <b>' + esc(w.login) + '</b>' : ''}. Nové heslo zadaj, iba ak ho chceš zmeniť.` : 'Montér sa zatiaľ nemôže prihlásiť. Nastav mu meno a heslo a povedz mu ich.'}</p>
+    <div class="fg"><label class="f">Prihlasovacie meno<input id="wlg" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(w.login || suggestLogin(w.full_name))}"></label>
+    <label class="f">${w.user_id ? 'Nové heslo (nepovinné)' : 'Heslo'}<input id="wpw" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="aspoň 6 znakov"></label></div>
+    <div class="acts" style="margin-top:0"><button class="btn sm ghost" id="wgen">Vymyslieť heslo</button><span class="sp"></span><button class="btn" id="wlsave">Uložiť prihlásenie</button></div></div>
+    <div class="sec"><h3 style="margin-bottom:8px">Doklady a certifikáty</h3>
     ${certs.map(c => `<div class="item" style="margin-bottom:8px"><span class="mid"><b>${esc(c.name)}</b><span class="muted small">${c.valid_until ? 'platí do ' + esc(fdate(c.valid_until)) : 'bez dátumu'}</span>${certState(c) === 'exp' ? ' <span class="chip acc">neplatný</span>' : certState(c) === 'soon' ? ' <span class="chip warn">končí čoskoro</span>' : ''}</span>${c.file_path ? `<button class="btn sm" data-of="documents" data-path="${esc(c.file_path)}">Otvoriť</button>` : ''}<button class="btn ghost sm danger" data-cdel="${esc(c.id)}" aria-label="Zmazať doklad">✕</button></div>`).join('') || '<p class="muted small">Žiadne doklady.</p>'}
     <div class="fg" style="margin-top:8px"><label class="f">Názov<input id="cn" placeholder="napr. A1, VZV, práca vo výškach"></label><label class="f">Platné do<input id="cu" type="date"></label><label class="f">Súbor (nepovinné)<input id="cf" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label></div>
     <button class="btn sm" id="cadd">+ Pridať doklad</button>
@@ -208,6 +215,14 @@ function editWorker(id) {
       if (id) await upd('workers', id, o); else await ins('workers', o);
       await refresh(); toast('Montér uložený'); closeM();
     });
+    m.querySelector('#wgen')?.addEventListener('click', () => { m.querySelector('#wpw').value = genPassword(); });
+    m.querySelector('#wlsave')?.addEventListener('click', e => busyBtn(e.currentTarget, async () => {
+      const login = m.querySelector('#wlg').value.trim().toLowerCase(), password = m.querySelector('#wpw').value.trim();
+      const r = await sb.functions.invoke('set-login', { body: { worker_id: id, login, password } });
+      let err = r.error ? (await r.error.context?.json?.().catch(() => null))?.error || r.error.message : r.data?.error;
+      if (err) throw new Error(err);
+      await refresh(); toast(password ? `Uložené: ${login} / ${password}` : 'Prihlasovacie meno uložené'); editWorker(id);
+    }));
     m.querySelector('#cadd')?.addEventListener('click', e => busyBtn(e.currentTarget, async () => {
       const name = m.querySelector('#cn').value.trim(); if (!name) throw new Error('Zadaj názov dokladu.');
       const f = m.querySelector('#cf').files[0]; let file_path = null;

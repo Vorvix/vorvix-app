@@ -48,36 +48,29 @@ function setLive(on) { const l = $('#live'); l.hidden = false; l.classList.toggl
 /* ---------- prihlásenie ---------- */
 function showLogin(msg) {
   $('#nav').hidden = true; $('#who').innerHTML = '';
-  let email = '';
-  try { email = localStorage.getItem('vx_email') || ''; } catch { }
+  let login = '';
+  try { login = localStorage.getItem('vx_login') || ''; } catch { }
   main().innerHTML = `<div class="login"><img class="lg" src="img/logo-light.png" alt="VORVIX Stahlmontagen">
    <h1>${esc(t('login_title'))}</h1>
    <div class="seg" style="margin:10px 0 18px"><button data-lang="sk" class="${LANG === 'sk' ? 'on' : ''}">SK</button><button data-lang="cs" class="${LANG === 'cs' ? 'on' : ''}">CZ</button></div>
    ${msg ? `<div class="note">${esc(msg)}</div>` : ''}
-   <form id="lf1"><label class="f">${esc(t('login_email'))}<input id="le" type="email" autocomplete="email" inputmode="email" required value="${esc(email)}"></label>
-   <button class="btn pri" style="width:100%;margin-top:12px">${esc(t('login_send'))}</button></form>
-   <form id="lf2" hidden><p class="muted">${esc(t('login_sent'))}</p><label class="f">${esc(t('login_code'))}<input id="lc" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
-   <button class="btn pri" style="width:100%;margin-top:12px">${esc(t('login_verify'))}</button><button type="button" class="btn ghost" id="lback" style="width:100%;margin-top:8px">${esc(t('login_other'))}</button></form>
+   <form id="lf"><label class="f">${esc(t('login_name'))}<input id="ln" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${esc(login)}"></label>
+   <label class="f" style="margin-top:10px">${esc(t('login_pass'))}<input id="lp" type="password" autocomplete="current-password" required></label>
+   <button class="btn pri" style="width:100%;margin-top:14px">${esc(t('login_go'))}</button>
+   <p class="muted small" style="margin-top:12px">${esc(t('login_help'))}</p></form>
   </div>`;
-  const f1 = $('#lf1'), f2 = $('#lf2');
-  f1.onsubmit = async e => {
-    e.preventDefault(); const b = f1.querySelector('button'); b.disabled = true;
-    email = $('#le').value.trim().toLowerCase();
-    try { localStorage.setItem('vx_email', email); } catch { }
-    const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
+  const f = $('#lf');
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
+    login = $('#ln').value.trim().toLowerCase();
+    try { localStorage.setItem('vx_login', login); } catch { }
+    const r = await sb.auth.signInWithPassword({ email: loginEmail(login), password: $('#lp').value });
     b.disabled = false;
-    if (r.error) { toast(/rate|seconds|too many/i.test(r.error.message) ? t('login_wait') : r.error.message); return; }
-    f1.hidden = true; f2.hidden = false; $('#lc').focus();
-  };
-  f2.onsubmit = async e => {
-    e.preventDefault(); const b = f2.querySelector('button'); b.disabled = true;
-    const r = await sb.auth.verifyOtp({ email, token: $('#lc').value.trim(), type: 'email' });
-    b.disabled = false;
-    if (r.error) { toast(t('login_bad')); return; }
+    if (r.error) { toast(/rate|too many/i.test(r.error.message) ? t('login_wait') : t('login_bad')); return; }
     await start();
   };
-  $('#lback').onclick = () => { f2.hidden = true; f1.hidden = false; };
 }
+const loginEmail = l => l.includes('@') ? l : l + '@login.vorvix.app';
 
 async function start() {
   const { data } = await sb.auth.getSession();
@@ -121,7 +114,7 @@ document.addEventListener('click', e => {
     'new-w': () => editWorker(null), 'edit-w': () => editWorker(id),
     'new-t': () => editTool(null), 'edit-t': () => editTool(id),
     'new-p': () => editProject(null), 'edit-p': () => editProject(id), 'photos': () => photosModal(id),
-    'my-inv': () => myInvoice(b), 'my-cert': () => myCert(b), 'logout': () => logout()
+    'my-inv': () => myInvoice(b), 'my-cert': () => myCert(b), 'my-pw': () => myPassword(b), 'logout': () => logout()
   })[a]?.();
 });
 document.addEventListener('change', e => { if (e.target.id === 'szp') { S.ui.szP = e.target.value; render(); } });
@@ -130,7 +123,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 setInterval(() => { if (!document.hidden && S.me && ov().hidden) refresh().catch(() => { }); }, 120000);
 sb.auth.onAuthStateChange(ev => {
   if (ev === 'SIGNED_OUT' && S.me) { S.me = null; showLogin(); }
-  if (ev === 'SIGNED_IN' && !S.me) setTimeout(start, 0);
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
